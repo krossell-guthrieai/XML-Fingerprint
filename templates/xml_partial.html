@@ -1,0 +1,15 @@
+<div style="margin-bottom: 1rem; background: rgba(0, 0, 0, 0.3); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--surface-border);">
+    <form hx-post="/api/save_source" hx-target="#fingerprint-dashboard" hx-swap="innerHTML" style="display:flex; gap:0.5rem; align-items:center;">
+        <input type="hidden" name="xml_data" value="{{ xml_data|escape }}">
+        <input type="hidden" name="file_name" value="{{ file_name }}">
+        <input type="hidden" name="page_number" value="{{ page_number|default(1) }}">
+        <input type="hidden" name="x0" value="{{ x0 }}">
+        <input type="hidden" name="y0" value="{{ y0 }}">
+        <input type="hidden" name="x1" value="{{ x1 }}">
+        <input type="hidden" name="y1" value="{{ y1 }}">
+        <input type="text" name="name" placeholder="Name this signature (e.g. Window A)..." required 
+               style="flex:1; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--surface-border); color: var(--text-primary); padding: 0.5rem; border-radius: 4px; outline: none;">
+        <button type="submit" class="btn-primary" style="padding: 0.5rem 1rem;">Save Signature</button>
+    </form>
+</div>
+<pre><code class="language-xml">{{ xml_data }}</code></pre>

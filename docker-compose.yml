@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "5555:5555"
+    volumes:
+      - ./uploads:/app/uploads
+      # Mount codebase for live reloading if desired, though gunicorn needs setup. 
+      # Since we just want the MVP, volume mounting the app handles it.
+      - .:/app
+    environment:
+      - FLASK_APP=app.py
+      - FLASK_ENV=development
+    # Override command to run flask dev server for easier local dev MVP
+    command: python app.py

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Inspecting {{ filename }} - PDF Fingerprint{% endblock %}
+
+{% block extra_head %}
+<!-- PDF.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+    // Required to set the worker path
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="viewer-layout">
+    <!-- Left Side: Data & Fingerprints -->
+    <div class="panel xml-panel glass-panel" style="display:flex; flex-direction: column; gap:10px;">
+        
+        <!-- Current Extract -->
+        <div style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+            <div class="panel-header" style="flex-direction: column; align-items: stretch; gap: 0.5rem;">
+                <div style="display:flex; justify-content: space-between; align-items: center;">
+                    <h2>Current Extract</h2>
+                    <div style="display:flex; align-items:center; gap: 10px;">
+                        <label style="font-size: 0.85rem; display:flex; align-items:center; gap:5px; cursor:pointer;">
+                            <input type="checkbox" id="include-vectors"> Include Vectors
+                        </label>
+                        <div class="status-indicator" id="xml-status">Waiting for selection...</div>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap: 6px; font-size: 0.8rem; background: rgba(255,255,255,0.05); padding: 5px; border-radius: 4px;">
+                    <span>X0: <input type="number" id="manual-x0" class="coord-input" step="0.1"></span>
+                    <span>Y0: <input type="number" id="manual-y0" class="coord-input" step="0.1"></span>
+                    <span>X1: <input type="number" id="manual-x1" class="coord-input" step="0.1"></span>
+                    <span>Y1: <input type="number" id="manual-y1" class="coord-input" step="0.1"></span>
+                    <button id="manual-extract-btn" style="padding: 2px 8px; border-radius: 3px; background: var(--primary-color); border: none; color: white; cursor: pointer; margin-left: auto;">Extract Exact</button>
+                </div>
+            </div>
+            <div class="xml-content" id="xml-view" style="flex:1;">
+                <div class="empty-state">
+                    <p>Draw a bounding box on the PDF canvas to view underlying data.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Fingerprints -->
+        <div style="flex:1; display:flex; flex-direction:column; overflow:hidden; border-top: 1px solid var(--surface-border);">
+            <div class="panel-header">
+                <h2>Saved Signatures</h2>
+            </div>
+            <div id="fingerprint-dashboard" style="flex:1; overflow:auto; padding: 1rem; background: rgba(0, 0, 0, 0.2);" hx-get="/api/sources" hx-trigger="load">
+                <div class="empty-state text-sm text-gray-400">Loading signatures...</div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Right Side: PDF Viewer -->
+    <div class="panel pdf-panel glass-panel">
+        <div class="panel-header">
+            <h2>{{ filename }}</h2>
+            <div class="pagination-controls">
+                <button id="prev-page" class="btn-icon" disabled>❮</button>
+                <span id="page-info">Page <span id="page-num">1</span> of <span id="page-count">--</span></span>
+                <button id="next-page" class="btn-icon" disabled>❯</button>
+            </div>
+        </div>
+        <div class="pdf-container" id="pdf-container">
+            <!-- The canvas will render the PDF -->
+            <canvas id="pdf-render"></canvas>
+            <!-- Overlay explicitly capturing mouse events to draw bounding box -->
+            <div id="selection-overlay" class="overlay"></div>
+            <!-- The visible box drawn by the user -->
+            <div id="selection-box" class="selection-box hidden"></div>
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- Comparison Modal -->
+<div id="compare-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:9999; display:none; align-items:center; justify-content:center; padding:2rem;">
+    <div class="glass-panel" style="width:100%; max-width:900px; max-height:90vh; display:flex; flex-direction:column; background:#0f172a;">
+        <div class="panel-header">
+            <h2>Similarity Comparison</h2>
+            <button onclick="document.getElementById('compare-modal').style.display='none'" style="background:none; border:none; color:white; cursor:pointer; font-size:1.5rem;">&times;</button>
+        </div>
+        <div id="compare-result-body" style="padding:2rem; overflow:auto;">
+            <!-- HTMX injects here -->
+        </div>
+    </div>
+</div>
+
+<!-- Send context to our JS logic -->
+<script>
+    const PDF_URL = "{{ url_for('uploaded_file', filename=filename) }}";
+    const PDF_FILENAME = "{{ filename }}";
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pdf_viewer.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,29 @@
+<form hx-get="/api/compare_sources" hx-target="#compare-result-body" onsubmit="document.getElementById('compare-modal').style.display='flex'">
+    {% if sources|length == 0 %}
+        <div class="empty-state" style="font-size:0.9rem; color:var(--text-secondary);">No signatures saved yet.</div>
+    {% else %}
+        <div style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom: 1rem;">
+            {% for source in sources %}
+            <label style="display:flex; align-items:center; gap:0.5rem; padding:0.75rem; background:rgba(0,0,0,0.3); border-radius:6px; cursor:pointer; border:1px solid var(--surface-border); transition:0.2s;" 
+                   onchange="this.style.borderColor=this.querySelector('input').checked?'var(--accent)':'var(--surface-border)'; this.style.background=this.querySelector('input').checked?'rgba(59,130,246,0.1)':'rgba(0,0,0,0.3)';">
+                <input type="checkbox" name="source_ids" value="{{ source.id }}" style="accent-color: var(--accent);" 
+                       onclick="var checks = document.querySelectorAll('input[name=source_ids]:checked'); if (checks.length > 2) this.checked = false;">
+                <div style="flex:1;">
+                    <div style="font-weight:500;">{{ source.name }}</div>
+                    {% if source.x0 is not none %}
+                    <div style="font-size:0.7rem; color:var(--text-secondary);">[{{ source.x0 }}, {{ source.y0 }}, {{ source.x1 }}, {{ source.y1 }}]</div>
+                    {% endif %}
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-secondary);">
+                    <span>{{ source.id[:6] }}</span>
+                    <button type="button" hx-delete="/api/delete_source/{{ source.id }}" hx-target="#fingerprint-dashboard" style="background:none; border:none; color:#ef4444; font-size:1rem; cursor:pointer; padding:0 4px; margin-left: 4px;" title="Delete Signature">&times;</button>
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:0.75rem; display:flex; justify-content:center; align-items:center; gap:0.5rem;" 
+                onclick="var checks = document.querySelectorAll('input[name=source_ids]:checked'); if (checks.length !== 2) { alert('Please select exactly two signatures to compare.'); return false; }">
+            Compare Selected
+        </button>
+    {% endif %}
+</form>
